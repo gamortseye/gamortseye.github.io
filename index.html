@@ -1,1 +1,2447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GAMONATION — Building the full-stack future of compute, from local-first intelligent software to sovereign foundation models and custom silicon." />
+  <meta name="theme-color" content="#08080A" />
+  <title>GAMONATION // Full-Stack Compute &amp; Applied AI Studio</title>
 
+  <!-- Google Fonts: Space Grotesk (Architectural Display), Inter (Swiss Body), JetBrains Mono (Telemetry & Policy) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DUAL THEME TOKENS — [VOID_DARK] (DEFAULT) & [RAW_LIGHT]
+       ========================================================================== */
+    :root[data-theme="dark"] {
+      --bg: #08080A;
+      --bg-elevated: #0E0E12;
+      --ink: #F5F5F0;
+      --ink-muted: #8A8A93;
+      --accent: #FF3D00;
+      --accent-ink: #08080A;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --border-width: 1px;
+      --glass-bg: rgba(18, 18, 22, 0.58);
+      --glass-bg-strong: rgba(14, 14, 18, 0.78);
+      --glass-blur: blur(22px) saturate(140%);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-card: 0 24px 60px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-hover: 0 28px 64px -16px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      --btn-shadow: none;
+      --btn-shadow-hover: 0 0 28px rgba(255, 61, 0, 0.42);
+      --outline-stroke: rgba(245, 245, 240, 0.22);
+      --input-bg: rgba(8, 8, 10, 0.68);
+      --tag-bg: rgba(255, 255, 255, 0.05);
+      --hover-tint: rgba(255, 255, 255, 0.04);
+      --noise-opacity: 0.042;
+      --progress-track: rgba(255, 255, 255, 0.1);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #F2F2ED;
+      --bg-elevated: #E9E9E2;
+      --ink: #0A0A0C;
+      --ink-muted: #52525A;
+      --accent: #FF3D00;
+      --accent-ink: #FFFFFF;
+      --border: #0A0A0C;
+      --border-strong: #0A0A0C;
+      --border-width: 1.5px;
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-blur: blur(20px);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      --shadow-card: 4px 4px 0px #0A0A0C;
+      --shadow-hover: 6px 6px 0px #0A0A0C;
+      --btn-shadow: 4px 4px 0px #0A0A0C;
+      --btn-shadow-hover: 6px 6px 0px #0A0A0C;
+      --outline-stroke: #0A0A0C;
+      --input-bg: rgba(255, 255, 255, 0.85);
+      --tag-bg: rgba(10, 10, 12, 0.06);
+      --hover-tint: rgba(10, 10, 12, 0.04);
+      --noise-opacity: 0.032;
+      --progress-track: rgba(10, 10, 12, 0.12);
+    }
+
+    /* ==========================================================================
+       2. RESET & SWISS FOUNDATION
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+      line-height: 1.6;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    /* ==========================================================================
+       3. FIXED INTERACTIVE SPATIAL CANVAS & FILM-GRAIN OVERLAY
+       ========================================================================== */
+    #spatialCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: var(--noise-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ==========================================================================
+       4. BRUTALIST SPATIAL GLASS PRIMITIVES
+       ========================================================================== */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--border-width) solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.9rem 1.5rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: var(--border-width) solid var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: var(--btn-shadow);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    [data-theme="light"] .btn-accent {
+      border-color: #0A0A0C;
+    }
+    .btn-accent:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--btn-shadow-hover);
+      filter: brightness(1.06);
+    }
+    .btn-accent:active {
+      transform: translate(0, 0);
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.9rem 1.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      color: var(--ink);
+      border: var(--border-width) solid var(--border-strong);
+      box-shadow: var(--glass-specular), var(--btn-shadow);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-glass:hover {
+      transform: translate(-2px, -2px);
+      border-color: var(--accent);
+      box-shadow: var(--glass-specular), var(--shadow-hover);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.28; }
+    }
+
+    .crosshair {
+      position: absolute;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1;
+      color: var(--ink-muted);
+      user-select: none;
+      pointer-events: none;
+    }
+    .crosshair.tl { top: 0.85rem; left: 0.95rem; }
+    .crosshair.tr { top: 0.85rem; right: 0.95rem; }
+    .crosshair.bl { bottom: 0.85rem; left: 0.95rem; }
+    .crosshair.br { bottom: 0.85rem; right: 0.95rem; }
+
+    /* ==========================================================================
+       5. FLOATING BRUTALIST GLASS NAVBAR
+       ========================================================================== */
+    .navbar-outer {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 0.75rem clamp(0.75rem, 2.5vw, 2rem) 0;
+    }
+
+    .navbar {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      min-height: 56px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--border-width) solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0 1.25rem;
+      border-right: var(--border-width) solid var(--border);
+    }
+
+    .brand-wordmark {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      padding: 0 1.15rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      border-right: var(--border-width) solid var(--border);
+      transition: color 0.16s ease, background-color 0.16s ease;
+      white-space: nowrap;
+    }
+    .nav-links a:first-child {
+      border-left: var(--border-width) solid var(--border);
+    }
+    .nav-links a:hover {
+      color: var(--ink);
+      background: var(--hover-tint);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0 1.1rem;
+      border-left: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.1rem;
+      background: transparent;
+      border: none;
+      border-left: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+    .theme-btn:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .mobile-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1rem;
+      background: transparent;
+      border: none;
+      border-left: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      flex-direction: column;
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--border-width) solid var(--border-strong);
+      border-top: none;
+    }
+    .mobile-drawer.open {
+      display: flex;
+    }
+    .mobile-drawer a {
+      padding: 0.95rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      border-bottom: var(--border-width) solid var(--border);
+    }
+    .mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       6. ARCHITECTURAL FRAME & HERO SECTION
+       ========================================================================== */
+    .main-container {
+      max-width: 1440px;
+      margin: 1rem auto 0;
+      padding: 0 clamp(0.75rem, 2.5vw, 2rem);
+    }
+
+    .frame-section {
+      border: var(--border-width) solid var(--border);
+      margin-bottom: 1.5rem;
+      position: relative;
+      background: transparent;
+    }
+
+    .hero-frame {
+      min-height: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(2rem, 4.5vw, 4rem) clamp(1.25rem, 4vw, 3.25rem);
+      overflow: hidden;
+    }
+
+    .hero-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      padding-bottom: 1.25rem;
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+      margin: auto 0;
+      padding: clamp(2rem, 4vw, 3.5rem) 0;
+    }
+
+    .hero-headline {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(4rem, 11.2vw, 9.6rem);
+      line-height: 0.86;
+      letter-spacing: -0.055em;
+      text-transform: uppercase;
+      user-select: none;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-headline .slash {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .hero-headline .outline-line {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--ink);
+    }
+
+    .hero-subcopy {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.76rem, 1.1vw, 0.88rem);
+      line-height: 1.7;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      max-width: 580px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    /* 3D Tilt Interactive Sandbox Terminal Card */
+    .sandbox-stage {
+      perspective: 1200px;
+      width: 100%;
+    }
+
+    .sandbox-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+
+    .sandbox-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1rem;
+      border-bottom: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+    }
+
+    .sandbox-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+    }
+
+    .sandbox-body {
+      padding: 1.25rem;
+    }
+
+    .telemetry-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      padding: 0.5rem 0.7rem;
+      border: var(--border-width) solid var(--accent);
+      background: rgba(255, 61, 0, 0.09);
+      color: var(--accent);
+      margin-bottom: 1rem;
+      word-break: break-word;
+    }
+
+    .sandbox-terminal {
+      min-height: 132px;
+      padding: 1rem;
+      border: var(--border-width) solid var(--border);
+      background: var(--input-bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      margin-bottom: 1rem;
+      white-space: pre-wrap;
+    }
+
+    .cursor-caret {
+      display: inline-block;
+      width: 8px;
+      height: 1.05em;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: blink 0.85s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+
+    .cmd-pill {
+      padding: 0.6rem 0.35rem;
+      background: transparent;
+      border: var(--border-width) solid var(--border-strong);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cmd-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .cmd-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    [data-theme="light"] .cmd-pill.active {
+      border-color: #0A0A0C;
+      box-shadow: 2px 2px 0px #0A0A0C;
+    }
+
+    .hero-bottom-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 1.25rem;
+      border-top: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       7. SECTION HEADERS
+       ========================================================================== */
+    .section-head {
+      padding: clamp(1.75rem, 3.5vw, 3rem) clamp(1.25rem, 4vw, 3.25rem);
+      border-bottom: var(--border-width) solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-specular);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .section-code {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+
+    .section-heading {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.75rem, 3.6vw, 2.95rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       8. [01_SYSTEMS] — EXPOSED 2x2 BRUTALIST PRODUCT GRID
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border: var(--border-width) solid var(--border-strong);
+      background: var(--input-bg);
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.05rem;
+      background: transparent;
+      border: none;
+      border-right: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .filter-btn:last-child {
+      border-right: none;
+    }
+    .filter-btn:hover {
+      color: var(--ink);
+      background: var(--hover-tint);
+    }
+    .filter-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .systems-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .product-cell {
+      position: relative;
+      padding: clamp(1.75rem, 3.8vw, 3rem);
+      border-right: var(--border-width) solid var(--border);
+      border-bottom: var(--border-width) solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+      transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .product-cell:nth-child(2n) {
+      border-right: none;
+    }
+    .product-cell.hidden {
+      display: none;
+    }
+    .product-cell:hover {
+      background: var(--glass-bg-strong);
+      transform: translateY(-3px);
+      z-index: 2;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .product-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .product-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.55rem;
+      border: var(--border-width) solid var(--border);
+      background: var(--tag-bg);
+      text-transform: uppercase;
+    }
+    .chip-tag.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .product-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.85rem;
+    }
+
+    .product-desc {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin-bottom: 2rem;
+      max-width: 520px;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 1.25rem;
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .inspect-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: transparent;
+      border: var(--border-width) solid var(--border-strong);
+      padding: 0.55rem 0.95rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .inspect-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* ==========================================================================
+       9. [02_VISION] — THE GAMONATION MASTER PLAN
+       ========================================================================== */
+    .vision-manifesto-band {
+      padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 4vw, 3.25rem);
+      border-bottom: var(--border-width) solid var(--border);
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+
+    .vision-manifesto-text {
+      max-width: 860px;
+      font-size: clamp(1rem, 1.35vw, 1.15rem);
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    .vision-manifesto-text span {
+      color: var(--ink-muted);
+    }
+
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .phase-card {
+      padding: clamp(1.75rem, 3.5vw, 2.85rem);
+      border-right: var(--border-width) solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 350px;
+    }
+    .phase-card:last-child {
+      border-right: none;
+    }
+
+    .phase-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .phase-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      line-height: 0.9;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--outline-stroke);
+      user-select: none;
+    }
+
+    .phase-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.6rem;
+      border: var(--border-width) solid var(--border-strong);
+      text-transform: uppercase;
+    }
+    .phase-badge.active {
+      border-color: var(--accent);
+      background: rgba(255, 61, 0, 0.12);
+      color: var(--accent);
+    }
+
+    .phase-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .phase-desc {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin-bottom: 2rem;
+    }
+
+    .progress-wrap {
+      padding-top: 1.15rem;
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--progress-track);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    /* ==========================================================================
+       10. [03_PRIVACY] — FULL VISIBLE ON-PAGE PRIVACY POLICY
+       ========================================================================== */
+    .privacy-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 1rem clamp(1.25rem, 4vw, 3.25rem);
+      border-bottom: var(--border-width) solid var(--border);
+      background: var(--input-bg);
+    }
+
+    .privacy-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .privacy-layout {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+
+    .privacy-toc {
+      border-right: var(--border-width) solid var(--border);
+      padding: 2rem 1.5rem;
+    }
+
+    .toc-sticky {
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .toc-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 0.55rem 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      border-left: 2px solid transparent;
+      transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .toc-list a:hover,
+    .toc-list a.active {
+      color: var(--ink);
+      border-left-color: var(--accent);
+      background: var(--hover-tint);
+    }
+
+    .privacy-content {
+      padding: clamp(1.75rem, 4vw, 3.25rem);
+    }
+
+    .policy-clause {
+      padding-bottom: 2rem;
+      margin-bottom: 2rem;
+      border-bottom: var(--border-width) solid var(--border);
+      scroll-margin-top: 6rem;
+    }
+    .policy-clause:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .clause-heading {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+
+    .clause-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .clause-body {
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: var(--ink-muted);
+      max-width: 78ch;
+    }
+
+    .clause-body p + p {
+      margin-top: 0.85rem;
+    }
+
+    .clause-body strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .clause-list {
+      list-style: none;
+      margin-top: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .clause-list li {
+      padding-left: 1.25rem;
+      position: relative;
+    }
+
+    .clause-list li::before {
+      content: "■";
+      position: absolute;
+      left: 0;
+      top: 0.15rem;
+      font-size: 0.52rem;
+      color: var(--accent);
+    }
+
+    .inline-link {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-underline-offset: 3px;
+      font-weight: 500;
+    }
+    .inline-link:hover {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       11. [04_COMPLIANCE] — DEVELOPER VERIFICATION & CONTACT CONSOLE
+       ========================================================================== */
+    .compliance-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+    }
+
+    .compliance-col-left {
+      padding: clamp(1.75rem, 3.8vw, 3rem);
+      border-right: var(--border-width) solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .verify-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.2rem;
+      border: var(--border-width) solid var(--border-strong);
+      background: var(--input-bg);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .verify-card:hover {
+      border-color: var(--accent);
+      transform: translate(-2px, -2px);
+      box-shadow: var(--btn-shadow);
+    }
+
+    .verify-label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .verify-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .support-box {
+      margin-top: auto;
+      padding: 1.2rem;
+      border: var(--border-width) solid var(--border-strong);
+      background: var(--tag-bg);
+    }
+
+    .support-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .compliance-col-right {
+      padding: clamp(1.75rem, 3.8vw, 3rem);
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+
+    .form-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .field-label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 0.45rem;
+      text-transform: uppercase;
+    }
+
+    .brutal-field {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      background: var(--input-bg);
+      border: var(--border-width) solid var(--border-strong);
+      font-size: 0.9rem;
+      color: var(--ink);
+      transition: border-color 0.16s ease;
+    }
+    .brutal-field:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       12. ARCHITECTURAL TELEMETRY FOOTER
+       ========================================================================== */
+    .footer-shell {
+      border: var(--border-width) solid var(--border);
+      margin-bottom: 1.5rem;
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      overflow: hidden;
+    }
+
+    .footer-bar {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem clamp(1.25rem, 4vw, 3.25rem);
+      border-bottom: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+    }
+
+    .footer-quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+    .footer-quick-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-monument {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(3.3rem, 14vw, 12.6rem);
+      line-height: 0.78;
+      letter-spacing: -0.055em;
+      text-align: center;
+      padding-top: 1.2rem;
+      margin-bottom: -0.14em;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--outline-stroke);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       13. ARCHITECTURAL SPEC MODAL & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(8, 8, 10, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      border-bottom: var(--border-width) solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: var(--border-width) solid var(--border-strong);
+      padding: 0.35rem 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-close-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .modal-content {
+      padding: 1.6rem 1.4rem;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 95;
+      padding: 0.85rem 1.25rem;
+      background: var(--ink);
+      color: var(--bg);
+      border: 1.5px solid var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       14. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .nav-links, .nav-status { display: none; }
+      .mobile-toggle { display: flex; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .systems-grid,
+      .phases-grid,
+      .compliance-grid,
+      .privacy-layout {
+        grid-template-columns: 1fr;
+      }
+      .product-cell,
+      .phase-card,
+      .compliance-col-left,
+      .privacy-toc {
+        border-right: none;
+        border-bottom: var(--border-width) solid var(--border);
+      }
+      .toc-sticky { position: static; }
+      .toc-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 0.35rem;
+      }
+      .footer-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cmd-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-two-col { grid-template-columns: 1fr; }
+      .footer-bar { grid-template-columns: 1fr; }
+      .filter-bar { width: 100%; }
+      .filter-btn { flex: 1; text-align: center; padding: 0.6rem 0.5rem; }
+      .hero-ctas { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status-dot, .cursor-caret { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport Interactive 3D Polyhedron + Architectural Crosshair + Signal Orange Orb Canvas -->
+  <canvas id="spatialCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Tactile CSS Film-Grain Overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <div class="page-shell" id="top">
+
+    <!-- ======================================================================
+         1. FLOATING BRUTALIST GLASS NAVBAR
+         ====================================================================== -->
+    <header class="navbar-outer">
+      <div class="navbar">
+        <a href="#top" class="nav-brand">
+          <!-- Custom Minimal Geometric SVG Emblem -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="1.25" y="1.25" width="21.5" height="21.5" stroke="currentColor" stroke-width="1.75" />
+            <path d="M16.5 8H8V16H16V12H11.5" stroke="currentColor" stroke-width="1.75" />
+            <rect x="15.5" y="5.5" width="3" height="3" fill="#FF3D00" />
+          </svg>
+          <span class="brand-wordmark">GAMONATION</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#systems">[01_SYSTEMS]</a>
+          <a href="#vision">[02_VISION]</a>
+          <a href="#privacy">[03_PRIVACY]</a>
+          <a href="#compliance">[04_COMPLIANCE]</a>
+        </nav>
+
+        <div class="nav-right">
+          <div class="nav-status">
+            <span class="status-dot"></span>
+            <span>ONLINE // GH-PAGES</span>
+          </div>
+          <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch Theme">
+            [VOID_DARK]
+          </button>
+          <button type="button" class="mobile-toggle" id="mobileToggle" aria-expanded="false" aria-label="Toggle Mobile Navigation">
+            MENU
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+        <a href="#systems" class="drawer-link">[01_SYSTEMS] // PRODUCTS</a>
+        <a href="#vision" class="drawer-link">[02_VISION] // MASTER PLAN</a>
+        <a href="#privacy" class="drawer-link">[03_PRIVACY] // PLAY STORE POLICY</a>
+        <a href="#compliance" class="drawer-link">[04_COMPLIANCE] // VERIFICATION</a>
+      </nav>
+    </header>
+
+    <main class="main-container">
+
+      <!-- ====================================================================
+           2. MONUMENTAL HERO & INTERACTIVE SANDBOX
+           ==================================================================== -->
+      <section class="frame-section hero-frame">
+        <span class="crosshair tl">+</span>
+        <span class="crosshair tr">+</span>
+        <span class="crosshair bl">+</span>
+        <span class="crosshair br">+</span>
+
+        <div class="hero-top-meta">
+          <span>GAMONATION // INDEPENDENT DEEP-TECH &amp; COMPUTE STUDIO</span>
+          <span>FULL-STACK HORIZON // SOFTWARE -&gt; MODELS -&gt; SILICON</span>
+        </div>
+
+        <div class="hero-grid">
+          <!-- Left: Monumental Swiss-Brutalist Display Typography -->
+          <div>
+            <h1 class="hero-headline" aria-label="GAMO / NATION">
+              <span>GAMO <span class="slash">/</span></span>
+              <span class="outline-line">NATION</span>
+            </h1>
+
+            <p class="hero-subcopy">
+              BUILDING THE FULL-STACK FUTURE OF COMPUTE — FROM LOCAL-FIRST INTELLIGENT SOFTWARE TO SOVEREIGN FOUNDATION MODELS AND CUSTOM SILICON.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#systems" class="btn-accent">EXPLORE SYSTEMS -&gt;</a>
+              <a href="#vision" class="btn-glass">MASTER PLAN</a>
+              <a href="#privacy" class="btn-glass">PRIVACY POLICY</a>
+            </div>
+          </div>
+
+          <!-- Right: 3D Tilt-Reactive Frosted Glass Terminal Card -->
+          <div class="sandbox-stage">
+            <div class="sandbox-card glass-panel" id="sandboxCard">
+              <div class="sandbox-topbar">
+                <span class="sandbox-title">
+                  <span class="status-dot"></span>
+                  EASYTYPE // LIVE KERNEL
+                </span>
+                <span class="font-mono" style="color: var(--ink-muted);" id="kernelStatus">READY</span>
+              </div>
+
+              <div class="sandbox-body">
+                <div class="telemetry-line" id="kernelTelemetry">
+                  ENGINE: GN-HYBRID // LATENCY: 18ms // MODE: LOCAL-FIRST
+                </div>
+
+                <div class="sandbox-terminal" id="kernelOutput" aria-live="polite"></div>
+
+                <div class="cmd-grid" role="group" aria-label="EasyType Kernel Commands">
+                  <button type="button" class="cmd-pill active" data-cmd="rewrite">/rewrite</button>
+                  <button type="button" class="cmd-pill" data-cmd="explain">/explain</button>
+                  <button type="button" class="cmd-pill" data-cmd="summarize">/summarize</button>
+                  <button type="button" class="cmd-pill" data-cmd="vault">/vault</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-bottom-strip">
+          <span>ARCHITECTURE: GN-CORE HYBRID ENGINE</span>
+          <span>PRIVACY GUARANTEE: ZERO KEYSTROKE LOGGING</span>
+          <span>DISTRIBUTION: ANDROID // WEB // FUTURE SILICON</span>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           3. [01_SYSTEMS] — EXPOSED 2x2 BRUTALIST PRODUCT GRID
+           ==================================================================== -->
+      <section id="systems" class="frame-section">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-code">[01_SYSTEMS] // DEPLOYED &amp; IN-FLIGHT SOFTWARE</span>
+            <h2 class="section-heading">PRODUCTION SYSTEMS</h2>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filter Products">
+            <button type="button" class="filter-btn active" data-filter="ALL">[ALL]</button>
+            <button type="button" class="filter-btn" data-filter="AI">[AI]</button>
+            <button type="button" class="filter-btn" data-filter="MOBILE">[MOBILE]</button>
+            <button type="button" class="filter-btn" data-filter="WEB">[WEB]</button>
+          </div>
+        </div>
+
+        <div class="systems-grid">
+          <!-- 01 // EASYTYPE -->
+          <article class="product-cell reveal" data-tags="ALL AI MOBILE">
+            <div>
+              <div class="product-meta">
+                <span class="product-id">01 // EASYTYPE</span>
+                <div class="tag-row">
+                  <span class="chip-tag accent">AI</span>
+                  <span class="chip-tag">MOBILE</span>
+                </div>
+              </div>
+              <h3 class="product-title">EASYTYPE</h3>
+              <p class="product-desc">
+                Context-aware Android AI Keyboard with hybrid on-device &amp; encrypted cloud intelligence, inline slash commands, ambient Thought UI, local document RAG Vault with biometric auto-lock, and zero-keystroke-logging architecture.
+              </p>
+            </div>
+            <div class="product-footer">
+              <span class="font-mono" style="font-size: 0.68rem; color: var(--ink-muted);">STATUS: CLOSED TESTING</span>
+              <button type="button" class="inspect-btn" data-spec="easytype">INSPECT SPEC -&gt;</button>
+            </div>
+          </article>
+
+          <!-- 02 // G-HOSTEL -->
+          <article class="product-cell reveal" data-tags="ALL MOBILE WEB">
+            <div>
+              <div class="product-meta">
+                <span class="product-id">02 // G-HOSTEL</span>
+                <div class="tag-row">
+                  <span class="chip-tag">MOBILE</span>
+                  <span class="chip-tag">WEB</span>
+                </div>
+              </div>
+              <h3 class="product-title">G-HOSTEL</h3>
+              <p class="product-desc">
+                Student housing discovery, verified listings, and seamless accommodation platform across Android and Web—engineered for rapid campus lodging comparison and direct occupancy clarity.
+              </p>
+            </div>
+            <div class="product-footer">
+              <span class="font-mono" style="font-size: 0.68rem; color: var(--ink-muted);">STATUS: LIVE MVP</span>
+              <button type="button" class="inspect-btn" data-spec="ghostel">INSPECT SPEC -&gt;</button>
+            </div>
+          </article>
+
+          <!-- 03 // NOKA UP -->
+          <article class="product-cell reveal" data-tags="ALL AI MOBILE">
+            <div>
+              <div class="product-meta">
+                <span class="product-id">03 // NOKA UP</span>
+                <div class="tag-row">
+                  <span class="chip-tag accent">AI</span>
+                  <span class="chip-tag">MOBILE</span>
+                </div>
+              </div>
+              <h3 class="product-title">NOKA UP</h3>
+              <p class="product-desc">
+                Cross-platform agentic productivity, smart focus scheduling, automated behavioral nudges, and digital well-being control designed to eliminate algorithmic distraction.
+              </p>
+            </div>
+            <div class="product-footer">
+              <span class="font-mono" style="font-size: 0.68rem; color: var(--ink-muted);">STATUS: ACTIVE BUILD</span>
+              <button type="button" class="inspect-btn" data-spec="nokaup">INSPECT SPEC -&gt;</button>
+            </div>
+          </article>
+
+          <!-- 04 // MEND AI -->
+          <article class="product-cell reveal" data-tags="ALL AI WEB">
+            <div>
+              <div class="product-meta">
+                <span class="product-id">04 // MEND AI</span>
+                <div class="tag-row">
+                  <span class="chip-tag accent">AI</span>
+                  <span class="chip-tag">WEB</span>
+                </div>
+              </div>
+              <h3 class="product-title">MEND AI</h3>
+              <p class="product-desc">
+                Global real-time bidirectional voice intelligence web platform supporting Twi, Ga, Ewe, Fante, and global languages with low-latency conversational synthesis.
+              </p>
+            </div>
+            <div class="product-footer">
+              <span class="font-mono" style="font-size: 0.68rem; color: var(--ink-muted);">STATUS: ACTIVE BUILD</span>
+              <button type="button" class="inspect-btn" data-spec="mendai">INSPECT SPEC -&gt;</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4. [02_VISION] — THE GAMONATION MASTER PLAN
+           ==================================================================== -->
+      <section id="vision" class="frame-section">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-code">[02_VISION] // FULL-STACK COMPUTE ROADMAP</span>
+            <h2 class="section-heading">ONE TECH COMPANY. EVERY LAYER OF THE STACK.</h2>
+          </div>
+          <span class="font-mono" style="font-size: 0.72rem; color: var(--ink-muted);">MULTI-DECADE TRAJECTORY</span>
+        </div>
+
+        <div class="vision-manifesto-band reveal">
+          <p class="vision-manifesto-text">
+            GamoNation is architected as a vertically integrated deep-tech company built from the application edge downward.
+            <span>
+              We begin by shipping revenue-generating, local-first software that solves daily cognitive and civic problems at scale—reinvesting capital, engineering talent, and systems research into training proprietary foundation LLMs, designing custom GPUs and neural accelerators, and ultimately owning sovereign compute infrastructure end-to-end.
+            </span>
+          </p>
+        </div>
+
+        <div class="phases-grid">
+          <!-- PHASE 01 -->
+          <div class="phase-card reveal">
+            <div>
+              <div class="phase-top">
+                <span class="phase-num">01</span>
+                <span class="phase-badge active">ACTIVE</span>
+              </div>
+              <h3 class="phase-title">PHASE 01 // APPLIED SOFTWARE &amp; HYBRID AI</h3>
+              <p class="phase-desc">
+                Shipping mass-market, privacy-first mobile and web products (EasyType, Noka Up, G-Hostel, MEND AI) powered by local-first architecture and the GN-Core Hybrid Engine.
+              </p>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>EXECUTION STAGE</span>
+                <span>68% DEPLOYED</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 68%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHASE 02 -->
+          <div class="phase-card reveal">
+            <div>
+              <div class="phase-top">
+                <span class="phase-num">02</span>
+                <span class="phase-badge">R&amp;D HORIZON</span>
+              </div>
+              <h3 class="phase-title">PHASE 02 // SOVEREIGN FOUNDATION MODELS</h3>
+              <p class="phase-desc">
+                Training proprietary Small &amp; Large Language Models from first principles—engineered for extreme parameter efficiency, deep multilingual fluency, and sub-20ms edge execution.
+              </p>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>ARCHITECTURE &amp; DATA</span>
+                <span>22% RESEARCH</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 22%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHASE 03 -->
+          <div class="phase-card reveal">
+            <div>
+              <div class="phase-top">
+                <span class="phase-num">03</span>
+                <span class="phase-badge">MOONSHOT</span>
+              </div>
+              <h3 class="phase-title">PHASE 03 // CUSTOM GPUs &amp; SILICON</h3>
+              <p class="phase-desc">
+                Designing dedicated graphics processors, neural compute chips, and full-stack hardware-software ecosystems to power the world's computing layer without external dependency.
+              </p>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span>SILICON ROADMAP</span>
+                <span>08% FOUNDATION</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 8%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           5. [03_PRIVACY] — FULL VISIBLE ON-PAGE PRIVACY POLICY
+           ==================================================================== -->
+      <section id="privacy" class="frame-section">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-code">[03_PRIVACY] // OFFICIAL LEGAL &amp; DATA DISCLOSURE</span>
+            <h2 class="section-heading">PRIVACY POLICY</h2>
+          </div>
+          <button type="button" id="copyPolicyLinkBtn" class="btn-glass" style="padding: 0.65rem 1.05rem; font-size: 0.7rem;">
+            COPY POLICY LINK (#privacy)
+          </button>
+        </div>
+
+        <div class="privacy-meta-bar">
+          <div class="privacy-pills">
+            <span class="chip-tag">EFFECTIVE DATE: NOVEMBER 2026</span>
+            <span class="chip-tag">SCOPE: ALL GAMONATION APPS</span>
+            <span class="chip-tag accent">STATUS: PLAY STORE &amp; ADMOB COMPLIANT</span>
+          </div>
+          <span class="font-mono" style="font-size: 0.68rem; color: var(--ink-muted);">FULL TEXT VISIBLE FOR CRAWLER &amp; USER AUDIT</span>
+        </div>
+
+        <div class="privacy-layout">
+          <!-- Left Sticky Quick-Jump Table of Contents -->
+          <aside class="privacy-toc" aria-label="Privacy Policy Table of Contents">
+            <div class="toc-sticky">
+              <span class="toc-label">CLAUSE INDEX // 01—09</span>
+              <ul class="toc-list" id="policyToc">
+                <li><a href="#pp-01" class="active">01. Introduction &amp; Scope</a></li>
+                <li><a href="#pp-02">02. Keyboard &amp; Input Privacy</a></li>
+                <li><a href="#pp-03">03. Hybrid AI Processing</a></li>
+                <li><a href="#pp-04">04. Permissions &amp; Data</a></li>
+                <li><a href="#pp-05">05. Advertising &amp; AdMob</a></li>
+                <li><a href="#pp-06">06. Security &amp; No Sale</a></li>
+                <li><a href="#pp-07">07. Children's Privacy</a></li>
+                <li><a href="#pp-08">08. User Rights &amp; Deletion</a></li>
+                <li><a href="#pp-09">09. Updates &amp; Contact</a></li>
+              </ul>
+            </div>
+          </aside>
+
+          <!-- Right Full Readable Policy Clauses (Directly Visible in DOM) -->
+          <div class="privacy-content">
+            <article id="pp-01" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">01.</span> Introduction &amp; Scope</h3>
+              <div class="clause-body">
+                <p>
+                  This Privacy Policy explains how <strong>GamoNation</strong> ("we," "our," or "us") collects, processes, protects, and limits information across all mobile applications, web platforms, and software services published under the GamoNation developer studio, including <strong>EasyType (Easy Keyboard)</strong>, <strong>G-Hostel</strong>, <strong>Noka Up</strong>, and <strong>MEND AI</strong>.
+                </p>
+                <p>
+                  Our software is engineered on a <strong>local-first privacy principle</strong>: data remains on your personal hardware by default, and external transmission occurs only when explicitly required to deliver a feature you initiate or to support advertising in free application tiers.
+                </p>
+              </div>
+            </article>
+
+            <article id="pp-02" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">02.</span> Local-First Keyboard &amp; Input Method Privacy (EasyType)</h3>
+              <div class="clause-body">
+                <p>
+                  Because EasyType operates as an Android Input Method Service (keyboard), protecting what you type is our highest architectural guarantee:
+                </p>
+                <ul class="clause-list">
+                  <li><strong>Zero Keystroke Logging:</strong> GamoNation <strong>NEVER logs, records, stores, transmits, or sells</strong> your standard keystrokes, private messages, passwords, one-time passcodes (OTPs), banking credentials, credit card numbers, or content typed inside sensitive or password-marked input fields.</li>
+                  <li><strong>Local Document RAG Vault:</strong> Any documents, notes, or text embeddings indexed inside the EasyType Local Vault remain stored exclusively on your device's local storage. Access can be further protected via optional on-device biometric auto-lock.</li>
+                  <li><strong>No Passive Surveillance:</strong> Standard typing operates completely locally without uploading your writing history to GamoNation servers.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article id="pp-03" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">03.</span> Hybrid AI Processing &amp; Proprietary Architecture</h3>
+              <div class="clause-body">
+                <p>
+                  GamoNation applications utilize our proprietary <strong>GamoNation Hybrid Intelligence</strong> and <strong>On-Device Neural Runtime</strong> architecture to balance speed, capability, and privacy:
+                </p>
+                <ul class="clause-list">
+                  <li><strong>On-Device Processing:</strong> Local intelligence features execute directly inside the on-device neural runtime on your phone or browser without internet transmission.</li>
+                  <li><strong>Explicit Cloud Escalation:</strong> When you intentionally invoke an online AI action—such as an inline slash command (e.g., <code>/explain</code>, <code>/search</code>, <code>/rewrite</code>) or a live voice session—only the specific text prompt or audio snippet submitted for that active request is transmitted over encrypted HTTPS/TLS to secure cloud inference infrastructure solely to generate and return your requested response.</li>
+                  <li><strong>No Ad Profiling from Prompts:</strong> Submitted AI prompts and voice snippets are never used to construct personal advertising profiles or sold to data brokers.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article id="pp-04" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">04.</span> Permissions &amp; Functional Data</h3>
+              <div class="clause-body">
+                <p>
+                  GamoNation apps request only permissions directly tied to user-facing functionality, and optional permissions may be revoked at any time in your operating system settings:
+                </p>
+                <ul class="clause-list">
+                  <li><strong>Contacts (Optional):</strong> Accessed strictly on-device when explicitly enabled by the user to provide quick name and contact suggestions while typing. Your contact lists are never uploaded to GamoNation servers.</li>
+                  <li><strong>Microphone &amp; Voice:</strong> Accessed exclusively when actively triggered by the user inside real-time voice features (such as MEND AI's Real-Time Multilingual Voice Engine) for live conversational processing.</li>
+                  <li><strong>Usage &amp; Focus Controls:</strong> Accessed locally on-device in productivity applications (such as Noka Up) to power scheduled app blocking, focus timers, and digital well-being insights without transmitting personal usage histories off-device.</li>
+                  <li><strong>Diagnostics &amp; Crash Logs:</strong> Limited, anonymized crash stack traces and application performance telemetry may be collected to identify bugs, resolve memory issues, and maintain release stability.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article id="pp-05" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">05.</span> Advertising, Google AdMob &amp; app-ads.txt</h3>
+              <div class="clause-body">
+                <p>
+                  To keep free tiers of GamoNation applications accessible, we integrate <strong>Google AdMob (Google Mobile Ads SDK)</strong> to display advertisements. Authorized digital seller verification for our publisher inventory is published transparently at our root domain via <a href="./app-ads.txt" class="inline-link">/app-ads.txt</a>.
+                </p>
+                <p>
+                  Google AdMob and its certified mediation partners may collect and process technical data—including the <strong>Android Advertising ID (AAID)</strong>, IP address, coarse location, device identifiers, and ad interaction metrics—to serve personalized or non-personalized ads, cap frequency, and prevent invalid traffic or fraud.
+                </p>
+                <p>
+                  <strong>Opting Out of Personalized Ads:</strong> You can reset your Advertising ID or opt out of ad personalization at any time on Android by navigating to <strong>Settings -&gt; Privacy -&gt; Ads</strong> (or <strong>Settings -&gt; Google -&gt; Ads</strong> depending on your device).
+                </p>
+                <p>
+                  For complete details on how Google handles data across partner apps and websites, review Google's official policy:
+                  <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" class="inline-link">https://policies.google.com/technologies/partner-sites</a>.
+                </p>
+              </div>
+            </article>
+
+            <article id="pp-06" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">06.</span> Data Security, Retention &amp; No Sale of Data</h3>
+              <div class="clause-body">
+                <p>
+                  <strong>No Sale of Personal Data:</strong> GamoNation does not sell, rent, or trade your personal information to third parties.
+                </p>
+                <p>
+                  All network communication between GamoNation clients and encrypted cloud compute endpoints is protected in transit using industry-standard TLS/HTTPS encryption. Minimal operational server logs (such as rate-limiting or abuse-prevention metadata) are retained only for the short period strictly necessary to protect service integrity and security.
+                </p>
+              </div>
+            </article>
+
+            <article id="pp-07" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">07.</span> Children's Privacy</h3>
+              <div class="clause-body">
+                <p>
+                  GamoNation applications and services are not directed to children under the age of 13 (or the equivalent minimum age of digital consent in your jurisdiction). We do not knowingly collect personally identifiable information from children. If you believe a child has submitted personal data to us, please contact <a href="mailto:support@gamonation.dev" class="inline-link">support@gamonation.dev</a> so we can promptly investigate and delete it.
+                </p>
+              </div>
+            </article>
+
+            <article id="pp-08" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">08.</span> User Rights &amp; Data Deletion</h3>
+              <div class="clause-body">
+                <p>
+                  You retain full control over your data across every GamoNation product:
+                </p>
+                <ul class="clause-list">
+                  <li><strong>Instant Local Erasure:</strong> Because Vault files, preferences, and local indices reside on your device, you can permanently delete all local application data at any time by clearing the app's storage in your device settings or uninstalling the application.</li>
+                  <li><strong>Account &amp; Support Data Deletion:</strong> For applications with optional cloud accounts (such as G-Hostel listings or support correspondence), you may request access to, correction of, or permanent deletion of your data by emailing <a href="mailto:support@gamonation.dev" class="inline-link">support@gamonation.dev</a> with the subject line <code>DATA DELETION REQUEST</code>. We process verified deletion requests within 30 days.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article id="pp-09" class="policy-clause">
+              <h3 class="clause-heading"><span class="clause-num">09.</span> Updates &amp; Contact Information</h3>
+              <div class="clause-body">
+                <p>
+                  We may update this Privacy Policy periodically to reflect new product capabilities, architectural improvements, or regulatory requirements. Any revisions will be published directly at this URL (<code>#privacy</code>) with an updated Effective Date at the top of the section.
+                </p>
+                <p>
+                  For privacy questions, Google Play compliance inquiries, or developer support, contact:<br />
+                  <strong>GamoNation Developer Support</strong> — <a href="mailto:support@gamonation.dev" class="inline-link">support@gamonation.dev</a>
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           6. [04_COMPLIANCE] — DEVELOPER VERIFICATION & CONTACT CONSOLE
+           ==================================================================== -->
+      <section id="compliance" class="frame-section">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-code">[04_COMPLIANCE] // DEVELOPER VERIFICATION &amp; DISPATCH</span>
+            <h2 class="section-heading">VERIFICATION CONSOLE</h2>
+          </div>
+          <span class="font-mono" style="font-size: 0.72rem; color: var(--ink-muted);">GITHUB PAGES ROOT READY</span>
+        </div>
+
+        <div class="compliance-grid">
+          <!-- Left: Crawlable Links & Direct Email Copy -->
+          <div class="compliance-col-left reveal">
+            <a href="./app-ads.txt" class="verify-card">
+              <div>
+                <span class="verify-label">ADMOB AUTHORIZED SELLERS // CRAWLABLE</span>
+                <div class="verify-path">./app-ads.txt</div>
+              </div>
+              <span class="chip-tag accent">READY</span>
+            </a>
+
+            <a href="#privacy" class="verify-card">
+              <div>
+                <span class="verify-label">PLAY STORE PRIVACY URL // ON-PAGE DOM</span>
+                <div class="verify-path">#privacy</div>
+              </div>
+              <span class="chip-tag accent">LIVE</span>
+            </a>
+
+            <div class="support-box">
+              <span class="field-label" style="margin-bottom: 0;">DEVELOPER SUPPORT ADDRESS</span>
+              <div class="support-row">
+                <a href="mailto:support@gamonation.dev" class="font-mono" style="font-size: 0.92rem; font-weight: 700;">
+                  support@gamonation.dev
+                </a>
+                <button type="button" id="copyEmailBtn" class="btn-glass" style="padding: 0.5rem 0.9rem; font-size: 0.68rem;">
+                  COPY EMAIL
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Zero-Backend Mailto Transmission Form -->
+          <div class="compliance-col-right reveal">
+            <form id="contactForm">
+              <div class="font-mono" style="font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 1.25rem;">
+                CONTACT TRANSMISSION // ZERO-BACKEND MAILTO DISPATCH
+              </div>
+
+              <div class="form-two-col">
+                <div>
+                  <label class="field-label" for="txTopic">SUBJECT / PRODUCT</label>
+                  <select id="txTopic" class="brutal-field">
+                    <option value="EASYTYPE SUPPORT">01 // EASYTYPE SUPPORT</option>
+                    <option value="G-HOSTEL INQUIRY">02 // G-HOSTEL INQUIRY</option>
+                    <option value="NOKA UP FEEDBACK">03 // NOKA UP FEEDBACK</option>
+                    <option value="MEND AI PLATFORM">04 // MEND AI PLATFORM</option>
+                    <option value="PRIVACY / DATA DELETION">PRIVACY / DATA DELETION</option>
+                    <option value="INVESTOR / PARTNERSHIP">INVESTOR / PARTNERSHIP</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="txName">YOUR NAME</label>
+                  <input id="txName" type="text" required placeholder="Name or Organization" class="brutal-field" />
+                </div>
+              </div>
+
+              <div style="margin-bottom: 1.25rem;">
+                <label class="field-label" for="txMessage">MESSAGE</label>
+                <textarea id="txMessage" rows="4" required placeholder="Write your message, bug report, or compliance request..." class="brutal-field" style="resize: vertical;"></textarea>
+              </div>
+
+              <button type="submit" class="btn-accent">
+                TRANSMIT VIA MAIL CLIENT -&gt;
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           7. ARCHITECTURAL TELEMETRY FOOTER
+           ==================================================================== -->
+      <footer class="footer-shell">
+        <div class="footer-bar">
+          <span>© 2026 GAMONATION</span>
+          <span id="utcClock">00:00:00 UTC</span>
+          <span id="cursorCoords">X: 0000 // Y: 0000</span>
+          <div class="footer-quick-links">
+            <a href="./app-ads.txt">./app-ads.txt</a>
+            <a href="#privacy">#privacy</a>
+            <a href="#top">TOP ↑</a>
+          </div>
+        </div>
+        <div class="footer-monument" aria-hidden="true">GAMONATION</div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       BRUTALIST GLASS ARCHITECTURAL SPEC MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="specModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span id="modalIndex">SPEC SHEET // 01</span>
+        <button type="button" class="modal-close-btn" id="modalCloseBtn">[ESC / CLOSE]</button>
+      </div>
+      <div class="modal-content">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <h3 id="modalTitle" class="font-display" style="font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em;"></h3>
+          <span id="modalStatus" class="chip-tag accent"></span>
+        </div>
+        <p id="modalSummary" style="font-size: 0.94rem; line-height: 1.65; color: var(--ink-muted);"></p>
+
+        <div class="font-mono" style="font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; color: var(--accent); margin-top: 1.5rem;">
+          CORE ARCHITECTURE &amp; CAPABILITIES
+        </div>
+        <ul class="clause-list" id="modalPoints" style="margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--ink);"></ul>
+
+        <div class="font-mono" style="font-size: 0.68rem; letter-spacing: 0.1em; color: var(--ink-muted); margin-bottom: 0.65rem;">
+          SYSTEM CLASSIFICATION
+        </div>
+        <div class="tag-row" id="modalTags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BRUTALIST TOAST FEEDBACK
+       ======================================================================== -->
+  <div class="toast-box" id="toastBox" role="status" aria-live="polite">
+    [COPIED]
+  </div>
+
+  <!-- ========================================================================
+       PURE VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const root = document.documentElement;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ----------------------------------------------------------------------
+         1. DUAL THEME ENGINE ([VOID_DARK] <-> [RAW_LIGHT])
+         ---------------------------------------------------------------------- */
+      const themeToggle = document.getElementById('themeToggle');
+      function applyTheme(mode) {
+        root.setAttribute('data-theme', mode);
+        try {
+          localStorage.setItem('gamonation_theme_v2', mode);
+        } catch (err) {
+          /* Ignore storage restrictions in private contexts */
+        }
+        themeToggle.textContent = mode === 'dark' ? '[VOID_DARK]' : '[RAW_LIGHT]';
+      }
+
+      let savedTheme = 'dark';
+      try {
+        savedTheme = localStorage.getItem('gamonation_theme_v2') || 'dark';
+      } catch (err) {
+        savedTheme = 'dark';
+      }
+      applyTheme(savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ----------------------------------------------------------------------
+         2. MOBILE NAVIGATION DRAWER
+         ---------------------------------------------------------------------- */
+      const mobileToggle = document.getElementById('mobileToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mobileDrawer.classList.toggle('open');
+        mobileToggle.setAttribute('aria-expanded', String(isOpen));
+        mobileToggle.textContent = isOpen ? 'CLOSE' : 'MENU';
+      });
+
+      document.querySelectorAll('.drawer-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileDrawer.classList.remove('open');
+          mobileToggle.setAttribute('aria-expanded', 'false');
+          mobileToggle.textContent = 'MENU';
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         3. LIVE UTC CLOCK & CURSOR COORDINATE TELEMETRY
+         ---------------------------------------------------------------------- */
+      const utcClock = document.getElementById('utcClock');
+      const cursorCoords = document.getElementById('cursorCoords');
+
+      function tickClock() {
+        const now = new Date();
+        const hh = String(now.getUTCHours()).padStart(2, '0');
+        const mm = String(now.getUTCMinutes()).padStart(2, '0');
+        const ss = String(now.getUTCSeconds()).padStart(2, '0');
+        utcClock.textContent = `${hh}:${mm}:${ss} UTC`;
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      /* ----------------------------------------------------------------------
+         4. INTERACTIVE SPATIAL CANVAS (3D WIREFRAME POLYHEDRON + CROSSHAIRS + ORB)
+         ---------------------------------------------------------------------- */
+      const canvas = document.getElementById('spatialCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let cw = 0;
+      let ch = 0;
+      let rotX = 0.35;
+      let rotY = 0.55;
+      const mouse = { x: window.innerWidth * 0.68, y: window.innerHeight * 0.36 };
+      const orbPos = { x: window.innerWidth * 0.68, y: window.innerHeight * 0.36 };
+
+      function resizeCanvas() {
+        cw = canvas.width = window.innerWidth;
+        ch = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        const xStr = String(Math.round(e.clientX)).padStart(4, '0');
+        const yStr = String(Math.round(e.clientY)).padStart(4, '0');
+        cursorCoords.textContent = `X: ${xStr} // Y: ${yStr}`;
+      });
+
+      // Outer Wireframe Cube + Inner Wireframe Octahedron
+      const cubeVerts = [
+        [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+        [-1, -1,  1], [1, -1,  1], [1, 1,  1], [-1, 1,  1]
+      ];
+      const cubeEdges = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [4, 5], [5, 6], [6, 7], [7, 4],
+        [0, 4], [1, 5], [2, 6], [3, 7]
+      ];
+      const octaVerts = [
+        [0, 1.35, 0], [0, -1.35, 0],
+        [1.35, 0, 0], [-1.35, 0, 0],
+        [0, 0, 1.35], [0, 0, -1.35]
+      ];
+      const octaEdges = [
+        [0, 2], [0, 3], [0, 4], [0, 5],
+        [1, 2], [1, 3], [1, 4], [1, 5],
+        [2, 4], [4, 3], [3, 5], [5, 2]
+      ];
+
+      function project3D(verts, scale, cx, cy, ax, ay) {
+        return verts.map(([vx, vy, vz]) => {
+          const x1 = vx * Math.cos(ay) - vz * Math.sin(ay);
+          const z1 = vx * Math.sin(ay) + vz * Math.cos(ay);
+          const y2 = vy * Math.cos(ax) - z1 * Math.sin(ax);
+          const z2 = vy * Math.sin(ax) + z1 * Math.cos(ax);
+          const perspective = 3.4 / (3.4 + z2);
+          return [cx + x1 * scale * perspective, cy + y2 * scale * perspective];
+        });
+      }
+
+      function renderSpatialScene() {
+        ctx.clearRect(0, 0, cw, ch);
+        const isDark = root.getAttribute('data-theme') === 'dark';
+
+        // Smooth luminous Signal Orange focal orb behind frosted glass
+        orbPos.x += (mouse.x - orbPos.x) * 0.045;
+        orbPos.y += (mouse.y - orbPos.y) * 0.045;
+
+        const orbRadius = Math.min(cw, ch) * 0.36;
+        const grad = ctx.createRadialGradient(orbPos.x, orbPos.y, 8, orbPos.x, orbPos.y, orbRadius);
+        grad.addColorStop(0, isDark ? 'rgba(255, 61, 0, 0.38)' : 'rgba(255, 61, 0, 0.25)');
+        grad.addColorStop(0.5, isDark ? 'rgba(255, 61, 0, 0.11)' : 'rgba(255, 61, 0, 0.08)');
+        grad.addColorStop(1, 'rgba(255, 61, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Fine architectural crosshair grid
+        ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.055)' : 'rgba(10, 10, 12, 0.07)';
+        ctx.lineWidth = 1;
+        const spacing = 136;
+        for (let gx = spacing; gx < cw; gx += spacing) {
+          for (let gy = spacing; gy < ch; gy += spacing) {
+            ctx.beginPath();
+            ctx.moveTo(gx - 5, gy);
+            ctx.lineTo(gx + 5, gy);
+            ctx.moveTo(gx, gy - 5);
+            ctx.lineTo(gx, gy + 5);
+            ctx.stroke();
+          }
+        }
+
+        // Slow-rotating 3D wireframe polyhedron
+        if (!prefersReducedMotion) {
+          rotX += 0.0018;
+          rotY += 0.0026;
+        }
+
+        const scale = Math.min(cw, ch) * 0.25;
+        const cx = cw * 0.56;
+        const cy = ch * 0.46;
+
+        const projCube = project3D(cubeVerts, scale, cx, cy, rotX, rotY);
+        ctx.strokeStyle = isDark ? 'rgba(245, 245, 240, 0.13)' : 'rgba(10, 10, 12, 0.15)';
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        cubeEdges.forEach(([a, b]) => {
+          ctx.moveTo(projCube[a][0], projCube[a][1]);
+          ctx.lineTo(projCube[b][0], projCube[b][1]);
+        });
+        ctx.stroke();
+
+        const projOcta = project3D(octaVerts, scale * 0.52, cx, cy, -rotX * 1.15, -rotY * 1.15);
+        ctx.strokeStyle = isDark ? 'rgba(255, 61, 0, 0.24)' : 'rgba(255, 61, 0, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        octaEdges.forEach(([a, b]) => {
+          ctx.moveTo(projOcta[a][0], projOcta[a][1]);
+          ctx.lineTo(projOcta[b][0], projOcta[b][1]);
+        });
+        ctx.stroke();
+
+        if (!prefersReducedMotion) {
+          requestAnimationFrame(renderSpatialScene);
+        }
+      }
+      window.addEventListener('load', renderSpatialScene);
+
+      /* ----------------------------------------------------------------------
+         5. HERO 3D TILT SANDBOX & LIVE KERNEL COMMAND SIMULATOR
+         ---------------------------------------------------------------------- */
+      const sandboxCard = document.getElementById('sandboxCard');
+      const kernelTelemetry = document.getElementById('kernelTelemetry');
+      const kernelOutput = document.getElementById('kernelOutput');
+      const kernelStatus = document.getElementById('kernelStatus');
+      const cmdPills = document.querySelectorAll('.cmd-pill');
+
+      if (!prefersReducedMotion) {
+        sandboxCard.addEventListener('mousemove', (e) => {
+          if (window.innerWidth < 768) return;
+          const rect = sandboxCard.getBoundingClientRect();
+          const tiltX = ((e.clientY - rect.top) / rect.height - 0.5) * -6.5;
+          const tiltY = ((e.clientX - rect.left) / rect.width - 0.5) * 6.5;
+          sandboxCard.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+        });
+        sandboxCard.addEventListener('mouseleave', () => {
+          sandboxCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+      }
+
+      const kernelScripts = {
+        rewrite: {
+          telemetry: 'ENGINE: GN-HYBRID // LATENCY: 18ms // MODE: LOCAL-FIRST',
+          output: '> /rewrite "delaying launch to friday to finish checks"\n\n[EXECUTIVE OUTPUT]\n"We are shifting the production release to Friday to finalize end-to-end verification and compliance readiness."'
+        },
+        explain: {
+          telemetry: 'ENGINE: GN-HYBRID // ENCRYPTION: TLS 1.3',
+          output: '> /explain local-first hybrid compute\n\n[INLINE BRIEF]\nFast inference executes directly inside the Proprietary On-Device Neural Runtime, escalating complex queries to Encrypted Cloud Compute only when explicitly triggered.'
+        },
+        summarize: {
+          telemetry: 'ENGINE: ON-DEVICE RUNTIME // ZERO-CLOUD',
+          output: '> /summarize release_notes_v1.txt\n\n[ACTION SUMMARY]\n• Play Store closed testing active with zero keystroke logging.\n• Privacy policy & app-ads.txt published at root domain.'
+        },
+        vault: {
+          telemetry: 'STORAGE: LOCAL ENCLAVE // LOCK: BIOMETRIC',
+          output: '> /vault query "architecture principles"\n\n[BIOMETRIC VERIFIED // LOCAL RAG]\nMatched "gamonation_spec.md": Full-stack compute roadmap spanning local-first apps, sovereign foundation models, and custom silicon.'
+        }
+      };
+
+      let typingTimer = null;
+      function executeKernelCmd(cmdKey) {
+        const script = kernelScripts[cmdKey];
+        if (!script) return;
+
+        clearInterval(typingTimer);
+        kernelTelemetry.textContent = script.telemetry;
+        kernelStatus.textContent = 'EXECUTING';
+
+        cmdPills.forEach((pill) => {
+          pill.classList.toggle('active', pill.dataset.cmd === cmdKey);
+        });
+
+        if (prefersReducedMotion) {
+          kernelOutput.textContent = script.output;
+          kernelStatus.textContent = 'READY';
+          return;
+        }
+
+        let idx = 0;
+        kernelOutput.innerHTML = '<span class="cursor-caret"></span>';
+        typingTimer = setInterval(() => {
+          idx += 3;
+          const slice = script.output.slice(0, idx);
+          kernelOutput.innerHTML = `${escapeHtml(slice)}<span class="cursor-caret"></span>`;
+          if (idx >= script.output.length) {
+            clearInterval(typingTimer);
+            kernelStatus.textContent = 'READY';
+          }
+        }, 16);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      cmdPills.forEach((pill) => {
+        pill.addEventListener('click', () => executeKernelCmd(pill.dataset.cmd));
+      });
+      executeKernelCmd('rewrite');
+
+      /* ----------------------------------------------------------------------
+         6. [01_SYSTEMS] FILTERING & ARCHITECTURAL SPEC MODAL
+         ---------------------------------------------------------------------- */
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const productCells = document.querySelectorAll('.product-cell');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.filter;
+          filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          productCells.forEach((cell) => {
+            const tags = cell.dataset.tags.split(' ');
+            cell.classList.toggle('hidden', !tags.includes(target));
+          });
+        });
+      });
+
+      const specDatabase = {
+        easytype: {
+          index: 'SPEC SHEET // 01 // EASYTYPE',
+          title: 'EASYTYPE',
+          status: 'CLOSED TESTING',
+          summary: 'Context-aware Android AI Keyboard powered by GamoNation Hybrid Intelligence—pairing sub-20ms on-device execution with encrypted cloud escalation and absolute zero-keystroke-logging guarantees.',
+          points: [
+            'Proprietary On-Device Neural Runtime handles rapid rewriting, tone calibration, and summaries locally.',
+            'Inline slash commands (/rewrite, /explain, /summarize, /search) operate inside any Android text field.',
+            'Ambient Thought UI surfaces contextual assistance without hijacking the active conversation.',
+            'Local Document RAG Vault keeps personal knowledge indices strictly on-device behind biometric auto-lock.'
+          ],
+          tags: ['GN-CORE HYBRID ENGINE', 'LOCAL-FIRST', 'ANDROID IME', 'ZERO KEYSTROKE LOGGING']
+        },
+        ghostel: {
+          index: 'SPEC SHEET // 02 // G-HOSTEL',
+          title: 'G-HOSTEL',
+          status: 'LIVE MVP',
+          summary: 'Student housing discovery, verified listings, and seamless accommodation platform built across native mobile and web to bring transparency to campus housing.',
+          points: [
+            'Unified Android mobile app and companion web portal with synchronized listing availability.',
+            'Verified hostel profiles featuring room configurations, amenities, proximity details, and clear pricing.',
+            'Direct booking inquiry flows built for low-bandwidth reliability and fast student onboarding.'
+          ],
+          tags: ['MOBILE', 'WEB', 'REAL-TIME SYNC', 'CAMPUS INFRASTRUCTURE']
+        },
+        nokaup: {
+          index: 'SPEC SHEET // 03 // NOKA UP',
+          title: 'NOKA UP',
+          status: 'ACTIVE BUILD',
+          summary: 'Cross-platform agentic productivity and digital well-being platform engineered to defend deep focus through automated behavioral nudges and scheduled app controls.',
+          points: [
+            'Context-aware agentic reminders that adapt schedules to user focus windows.',
+            'On-device scheduled app blocking and friction barriers with zero off-device behavioral surveillance.',
+            'Minimalist focus analytics designed to reinforce calm, sustained deep work.'
+          ],
+          tags: ['AGENTIC PRODUCTIVITY', 'MOBILE', 'LOCAL WELL-BEING ENGINE', 'BEHAVIORAL UX']
+        },
+        mendai: {
+          index: 'SPEC SHEET // 04 // MEND AI',
+          title: 'MEND AI',
+          status: 'ACTIVE BUILD',
+          summary: 'Global real-time bidirectional voice intelligence web platform delivering low-latency multilingual speech conversations across Twi, Ga, Ewe, Fante, and global languages.',
+          points: [
+            'Real-Time Multilingual Voice Engine engineered for natural turn-taking and low-latency audio synthesis.',
+            'Accessible directly from modern web browsers with zero heavy client installation.',
+            'Encrypted real-time transport ensuring private, responsive conversational experiences worldwide.'
+          ],
+          tags: ['REAL-TIME VOICE ENGINE', 'MULTILINGUAL', 'WEB PLATFORM', 'ENCRYPTED STREAMING']
+        }
+      };
+
+      const specModal = document.getElementById('specModal');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+      function openSpecModal(key) {
+        const spec = specDatabase[key];
+        if (!spec) return;
+        document.getElementById('modalIndex').textContent = spec.index;
+        document.getElementById('modalTitle').textContent = spec.title;
+        document.getElementById('modalStatus').textContent = spec.status;
+        document.getElementById('modalSummary').textContent = spec.summary;
+        document.getElementById('modalPoints').innerHTML = spec.points
+          .map((pt) => `<li>${escapeHtml(pt)}</li>`)
+          .join('');
+        document.getElementById('modalTags').innerHTML = spec.tags
+          .map((tag) => `<span class="chip-tag">${escapeHtml(tag)}</span>`)
+          .join('');
+        specModal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        modalCloseBtn.focus();
+      }
+
+      function closeSpecModal() {
+        specModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.inspect-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openSpecModal(btn.dataset.spec));
+      });
+
+      modalCloseBtn.addEventListener('click', closeSpecModal);
+      specModal.addEventListener('click', (e) => {
+        if (e.target === specModal) closeSpecModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && specModal.classList.contains('open')) {
+          closeSpecModal();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         7. TOAST, CLIPBOARD COPY & ZERO-BACKEND MAILTO FORM
+         ---------------------------------------------------------------------- */
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBox.classList.remove('show'), 2600);
+      }
+
+      function copyTextReliable(text, successMsg) {
+        try {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('[COPY UNAVAILABLE — SELECT MANUALLY]');
+        }
+      }
+
+      document.getElementById('copyEmailBtn').addEventListener('click', () => {
+        copyTextReliable('support@gamonation.dev', '[EMAIL COPIED: gamonation.tech@gmail.com]');
+      });
+
+      document.getElementById('copyPolicyLinkBtn').addEventListener('click', () => {
+        const origin = window.location.origin && window.location.origin !== 'null'
+          ? `${window.location.origin}${window.location.pathname}#privacy`
+          : 'https://gamonation.github.io/#privacy';
+        copyTextReliable(origin, '[POLICY URL COPIED (#privacy)]');
+      });
+
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const topic = document.getElementById('txTopic').value;
+        const name = document.getElementById('txName').value.trim();
+        const message = document.getElementById('txMessage').value.trim();
+        const subject = `[GAMONATION // ${topic}] from ${name}`;
+        const body = `TOPIC: ${topic}\nSENDER: ${name}\n\nMESSAGE:\n${message}`;
+        window.location.href = `mailto:support@gamonation.dev?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        showToast('[MAIL CLIENT OPENED]');
+      });
+
+      /* ----------------------------------------------------------------------
+         8. PRIVACY POLICY ACTIVE TOC HIGHLIGHT & SCROLL REVEALS
+         ---------------------------------------------------------------------- */
+      const tocLinks = document.querySelectorAll('#policyToc a');
+      const policyClauses = document.querySelectorAll('.policy-clause');
+
+      if ('IntersectionObserver' in window) {
+        const policyObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = `#${entry.target.id}`;
+              tocLinks.forEach((link) => {
+                link.classList.toggle('active', link.getAttribute('href') === id);
+              });
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px' });
+        policyClauses.forEach((clause) => policyObserver.observe(clause));
+      }
+
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !prefersReducedMotion) {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        revealEls.forEach((el) => revealObserver.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }
+    })();
+  </script>
+</body>
+</html>
